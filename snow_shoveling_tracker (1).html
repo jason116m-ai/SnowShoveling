@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snow Shovel Tracker</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    input[type="date"] {
+      color-scheme: dark;
+    }
+    .icy-border {
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-screen {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-[#f8fafc] min-h-screen selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Main Mobile-Friendly Container -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col bg-gradient-to-b from-[#0f172a] via-[#0b1120] to-[#0b1120] sm:border-x icy-border shadow-2xl pb-16 relative">
+
+    <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+    <header class="px-4 pt-5 pb-4 flex items-center justify-between gap-3 border-b icy-border bg-[#0f172a]/90 backdrop-blur-md sticky top-0 z-30">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-slate-950 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <!-- Inline Snowflake SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <path d="m20 16-4-4 4-4"></path>
+            <path d="m4 8 4 4-4 4"></path>
+            <path d="m16 4-4 4-4-4"></path>
+            <path d="m8 20 4-4 4 4"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-[#f8fafc] truncate">Snow Shovel Tracker</h1>
+          <p id="headerSubtitle" class="text-[11px] font-medium text-[#94a3b8] truncate">Pick a neighbor to begin</p>
+        </div>
+      </div>
+
+      <!-- Overall All-Neighbors Summary Badges -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] border icy-border text-right">
+          <span class="block text-[9px] font-bold uppercase tracking-wider text-[#94a3b8] leading-none">Owed</span>
+          <span id="globalOwedAmount" class="text-xs font-extrabold text-amber-400">$0</span>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-xl bg-[#1e293b] border icy-border text-right">
+          <span class="block text-[9px] font-bold uppercase tracking-wider text-[#94a3b8] leading-none">Earned</span>
+          <span id="globalEarnedAmount" class="text-xs font-extrabold text-emerald-400">$0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== SCREEN 1: PICK A NEIGHBOR ==================== -->
+    <main id="neighborsScreen" class="flex-1 px-4 pt-5 space-y-5 animate-screen">
+
+      <!-- Step Prompt -->
+      <div class="bg-[#1e293b]/70 border border-sky-400/20 rounded-2xl px-4 py-3 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-[#38bdf8] border border-sky-400/25 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-[#f8fafc]">Pick a Neighbor</h2>
+          <p class="text-xs text-[#94a3b8]">Tap a neighbor below to press <strong class="text-sky-300">I Shoveled</strong>, or add someone new.</p>
+        </div>
+      </div>
+
+      <!-- Easy Add Neighbor Card -->
+      <section class="bg-[#1e293b] rounded-3xl p-4 border icy-border shadow-lg space-y-3">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#94a3b8] flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#38bdf8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+          </svg>
+          Add Neighbor
+        </h3>
+        <form id="addNeighborForm" class="space-y-2.5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input
+              type="text"
+              id="newNeighborNameInput"
+              maxlength="40"
+              required
+              placeholder="Neighbor Name (required)"
+              class="w-full rounded-xl border icy-border bg-[#0b1120] px-3.5 py-3 text-sm font-semibold text-[#f8fafc] placeholder:text-slate-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#38bdf8] transition"
+            />
+            <input
+              type="text"
+              id="newNeighborAddressInput"
+              maxlength="55"
+              placeholder="Address / Note (optional)"
+              class="w-full rounded-xl border icy-border bg-[#0b1120] px-3.5 py-3 text-sm text-[#f8fafc] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#38bdf8] transition"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] hover:brightness-110 active:scale-[0.99] text-slate-950 text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/20 transition"
+          >
+            <span>+ Add Neighbor</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Neighbors List -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#94a3b8]">Your Neighbors</h2>
+          <span id="neighborCountLabel" class="text-xs font-semibold text-[#94a3b8]">0 people</span>
+        </div>
+
+        <!-- Empty State -->
+        <div id="neighborsEmptyState" class="hidden bg-[#1e293b]/60 rounded-3xl border border-dashed icy-border p-8 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-[#38bdf8] border border-sky-400/25 mx-auto flex items-center justify-center text-xl">
+            🏠
+          </div>
+          <div>
+            <h3 class="font-bold text-[#f8fafc] text-base">No neighbors yet</h3>
+            <p class="text-xs text-[#94a3b8] mt-1 max-w-xs mx-auto">
+              Type a neighbor's name above and tap <strong class="text-sky-300">+ Add Neighbor</strong> to start tracking snow jobs.
+            </p>
+          </div>
+          <button
+            id="loadSamplesBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-700/80 text-sky-300 border icy-border text-xs font-bold transition"
+          >
+            <span>+ Add 2 Example Neighbors</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Neighbor Cards -->
+        <div id="neighborsList" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <!-- ==================== SCREEN 2: SELECTED NEIGHBOR DASHBOARD ==================== -->
+    <main id="neighborDashboardScreen" class="hidden flex-1 px-4 pt-5 space-y-5 animate-screen">
+
+      <!-- Top Navigation + Edit Bar -->
+      <div class="flex items-center justify-between gap-2">
+        <button
+          id="backToNeighborsBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-[#1e293b] border icy-border text-[#f8fafc] hover:bg-slate-700/80 active:scale-95 text-xs font-bold transition"
+        >
+          <span>← Neighbors</span>
+        </button>
+
+        <button
+          id="toggleEditNeighborBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-[#1e293b] border icy-border text-[#94a3b8] hover:text-sky-300 active:scale-95 text-xs font-semibold transition"
+        >
+          <span>Edit Info</span>
+        </button>
+      </div>
+
+      <!-- Neighbor Identity Card -->
+      <div class="bg-[#1e293b] rounded-3xl p-4 border icy-border shadow-md space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div id="activeNeighborAvatar" class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-300 border border-sky-400/30 font-extrabold text-base flex items-center justify-center shrink-0">
+              N
+            </div>
+            <div class="min-w-0">
+              <h2 id="activeNeighborName" class="text-lg font-extrabold text-[#f8fafc] truncate">Neighbor</h2>
+              <p id="activeNeighborAddress" class="text-xs font-medium text-[#94a3b8] truncate">No address note</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-400/30 px-2.5 py-1 rounded-full shrink-0">
+            Active
+          </span>
+        </div>
+
+        <!-- Inline Edit Neighbor Form (Hidden by Default) -->
+        <form id="editNeighborForm" class="hidden pt-3 border-t icy-border space-y-2.5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              type="text"
+              id="editNeighborNameInput"
+              maxlength="40"
+              required
+              placeholder="Neighbor Name"
+              class="w-full rounded-xl border icy-border bg-[#0b1120] px-3 py-2.5 text-sm font-semibold text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            />
+            <input
+              type="text"
+              id="editNeighborAddressInput"
+              maxlength="55"
+              placeholder="Address / Note (optional)"
+              class="w-full rounded-xl border icy-border bg-[#0b1120] px-3 py-2.5 text-sm text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            />
+          </div>
+          <div class="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              id="cancelEditNeighborBtn"
+              class="px-3.5 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 text-xs font-extrabold transition"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Three Stat Cards: Owed (Unpaid Only), Total Earned (Paid Only!), Shoveled -->
+      <section class="grid grid-cols-3 gap-2.5">
+        <!-- Owed -->
+        <div class="bg-[#1e293b] rounded-2xl p-3.5 border icy-border shadow-sm">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 block">Owed</span>
+          <span id="neighborOwedDisplay" class="text-2xl font-extrabold text-amber-300 mt-1 block">$0</span>
+          <span id="neighborUnpaidCountDisplay" class="text-[11px] text-[#94a3b8] font-medium block mt-0.5">0 unpaid</span>
+        </div>
+
+        <!-- Total Earned (STRICTLY PAID ONLY) -->
+        <div class="bg-[#1e293b] rounded-2xl p-3.5 border icy-border shadow-sm">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">Total Earned</span>
+          <span id="neighborEarnedDisplay" class="text-2xl font-extrabold text-emerald-300 mt-1 block">$0</span>
+          <span id="neighborPaidCountDisplay" class="text-[11px] text-[#94a3b8] font-medium block mt-0.5">0 paid</span>
+        </div>
+
+        <!-- Shoveled Count -->
+        <div class="bg-[#1e293b] rounded-2xl p-3.5 border icy-border shadow-sm">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#38bdf8] block">Shoveled</span>
+          <span id="neighborTotalCountDisplay" class="text-2xl font-extrabold text-[#f8fafc] mt-1 block">0</span>
+          <span class="text-[11px] text-[#94a3b8] font-medium block mt-0.5">times</span>
+        </div>
+      </section>
+
+      <!-- Prominent Glowing Ice-Blue CTA: "❄️ I Shoveled" -->
+      <section>
+        <button
+          id="iShoveledBtn"
+          type="button"
+          class="w-full py-5 px-5 rounded-3xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] hover:brightness-110 active:scale-[0.98] text-slate-950 shadow-xl shadow-sky-500/25 ring-1 ring-sky-300/50 transition-all flex items-center justify-between group"
+        >
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-950/15 flex items-center justify-center text-2xl">
+              ❄️
+            </div>
+            <div class="text-left">
+              <span class="block text-2xl font-extrabold tracking-tight text-slate-950">I Shoveled</span>
+              <span id="iShoveledSubtext" class="block text-xs font-bold text-slate-900/80">Tap to choose snow amount &amp; price</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-slate-950/15 flex items-center justify-center font-extrabold text-lg group-hover:translate-x-0.5 transition-transform">
+            →
+          </div>
+        </button>
+      </section>
+
+      <!-- Action Row: Copy Bill Summary & Mark All Paid -->
+      <section id="dashboardActionsRow" class="hidden space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="copySummaryBtn"
+            type="button"
+            class="flex-1 min-w-[165px] py-3 px-4 rounded-2xl bg-[#1e293b] hover:bg-slate-700/80 border icy-border active:scale-[0.99] text-[#f8fafc] text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm"
+          >
+            <span>📋 Copy Bill Summary</span>
+          </button>
+
+          <button
+            id="markAllPaidBtn"
+            type="button"
+            class="py-3 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 active:scale-[0.99] text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+          >
+            <span>✓ Mark All Paid</span>
+          </button>
+        </div>
+
+        <!-- Inline Confirmation Bar for Mark All Paid -->
+        <div id="markAllConfirmBar" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <span id="markAllConfirmText" class="text-xs font-semibold text-emerald-200">Mark all unpaid jobs as paid?</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="cancelMarkAllBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 transition"
+            >
+              Cancel
+            </button>
+            <button
+              id="confirmMarkAllBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition"
+            >
+              Confirm Paid
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shoveling History List -->
+      <section class="space-y-3 pt-1">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#94a3b8]">Shoveling History</h3>
+          <div class="inline-flex rounded-xl bg-[#0f172a] border icy-border p-0.5 text-xs font-semibold">
+            <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-[#1e293b] text-[#f8fafc] shadow-sm transition">All</button>
+            <button type="button" data-filter="unpaid" class="filter-btn px-2.5 py-1 rounded-lg text-[#94a3b8] hover:text-slate-200 transition">Unpaid</button>
+            <button type="button" data-filter="paid" class="filter-btn px-2.5 py-1 rounded-lg text-[#94a3b8] hover:text-slate-200 transition">Paid</button>
+          </div>
+        </div>
+
+        <!-- Empty History State -->
+        <div id="jobsEmptyState" class="hidden bg-[#1e293b]/50 rounded-3xl border border-dashed icy-border p-8 text-center space-y-2.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-[#38bdf8] border border-sky-400/25 mx-auto flex items-center justify-center text-xl">
+            🌨️
+          </div>
+          <h4 class="font-bold text-[#f8fafc] text-sm">No shoveling logged yet</h4>
+          <p class="text-xs text-[#94a3b8] max-w-xs mx-auto">
+            Press <strong class="text-sky-300">❄️ I Shoveled</strong> above to pick the snow amount and record the date &amp; price.
+          </p>
+        </div>
+
+        <!-- History Cards Container -->
+        <div id="jobsList" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- ==================== SCREEN 3: SNOW AMOUNT & PRICE SELECTION ==================== -->
+    <main id="selectionScreen" class="hidden flex-1 px-4 pt-5 space-y-5 animate-screen">
+
+      <!-- Top Header Row -->
+      <div class="flex items-center justify-between gap-2">
+        <button
+          id="cancelSelectionBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-[#1e293b] border icy-border text-[#f8fafc] hover:bg-slate-700/80 active:scale-95 text-xs font-bold transition"
+        >
+          <span>← Cancel</span>
+        </button>
+        <span id="selectionNeighborLabel" class="text-xs font-bold text-sky-300 bg-sky-500/15 border border-sky-400/30 px-3 py-1.5 rounded-full max-w-[220px] truncate">
+          Log Shovel
+        </span>
+      </div>
+
+      <!-- Date & Optional Note Inputs -->
+      <div class="bg-[#1e293b] rounded-3xl p-4 border icy-border shadow-md space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="jobDateInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">Date</label>
+            <input
+              type="date"
+              id="jobDateInput"
+              class="w-full rounded-xl border icy-border bg-[#0b1120] px-3 py-2.5 text-sm font-semibold text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            />
+          </div>
+          <div>
+            <label for="jobNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#94a3b8] mb-1.5">Optional Note</label>
+            <input
+              type="text"
+              id="jobNoteInput"
+              maxlength="60"
+              placeholder="e.g., Driveway + front walk"
+              class="w-full rounded-xl border icy-border bg-[#0b1120] px-3 py-2.5 text-sm text-[#f8fafc] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt + 4 Exact Price Cards -->
+      <div class="space-y-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#f8fafc] tracking-tight">What amount of snow?</h2>
+          <p class="text-xs text-[#94a3b8] mt-0.5">Tap an option below to immediately save it to the list.</p>
+        </div>
+
+        <!-- Tier 1: Extremely Light ($10) -->
+        <button
+          type="button"
+          data-category="Extremely Light"
+          data-price="10"
+          class="snow-tier-btn w-full text-left p-4 rounded-3xl bg-[#1e293b] hover:bg-slate-800 border-2 icy-border hover:border-[#38bdf8] active:scale-[0.98] transition-all shadow-md flex items-center justify-between gap-3 group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-300 border border-sky-400/25 flex items-center justify-center text-xl shrink-0">
+              ✨
+            </div>
+            <div>
+              <span class="block text-base font-extrabold text-[#f8fafc]">Extremely Light</span>
+              <span class="block text-xs font-medium text-[#94a3b8] mt-0.5">Light dusting / quick sweep</span>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/30 group-hover:bg-[#38bdf8] group-hover:text-slate-950 text-sky-300 font-extrabold text-xl transition-colors shrink-0">
+            $10
+          </span>
+        </button>
+
+        <!-- Tier 2: Medium ($15) -->
+        <button
+          type="button"
+          data-category="Medium"
+          data-price="15"
+          class="snow-tier-btn w-full text-left p-4 rounded-3xl bg-[#1e293b] hover:bg-slate-800 border-2 icy-border hover:border-cyan-400 active:scale-[0.98] transition-all shadow-md flex items-center justify-between gap-3 group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 flex items-center justify-center text-xl shrink-0">
+              🌨️
+            </div>
+            <div>
+              <span class="block text-base font-extrabold text-[#f8fafc]">Medium</span>
+              <span class="block text-xs font-medium text-[#94a3b8] mt-0.5">Steady snowfall, standard clear</span>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 group-hover:bg-cyan-400 group-hover:text-slate-950 text-cyan-300 font-extrabold text-xl transition-colors shrink-0">
+            $15
+          </span>
+        </button>
+
+        <!-- Tier 3: Heavy ($20) -->
+        <button
+          type="button"
+          data-category="Heavy"
+          data-price="20"
+          class="snow-tier-btn w-full text-left p-4 rounded-3xl bg-[#1e293b] hover:bg-slate-800 border-2 icy-border hover:border-blue-400 active:scale-[0.98] transition-all shadow-md flex items-center justify-between gap-3 group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/15 text-blue-300 border border-blue-400/25 flex items-center justify-center text-xl shrink-0">
+              ❄️
+            </div>
+            <div>
+              <span class="block text-base font-extrabold text-[#f8fafc]">Heavy</span>
+              <span class="block text-xs font-medium text-[#94a3b8] mt-0.5">Deep accumulation or heavy wet snow</span>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-2xl bg-blue-500/15 border border-blue-400/30 group-hover:bg-blue-400 group-hover:text-slate-950 text-blue-300 font-extrabold text-xl transition-colors shrink-0">
+            $20
+          </span>
+        </button>
+
+        <!-- Tier 4: Extremely Heavy ($25) -->
+        <button
+          type="button"
+          data-category="Extremely Heavy"
+          data-price="25"
+          class="snow-tier-btn w-full text-left p-4 rounded-3xl bg-[#1e293b] hover:bg-slate-800 border-2 icy-border hover:border-indigo-400 active:scale-[0.98] transition-all shadow-md flex items-center justify-between gap-3 group"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 flex items-center justify-center text-xl shrink-0">
+              🏔️
+            </div>
+            <div>
+              <span class="block text-base font-extrabold text-[#f8fafc]">Extremely Heavy</span>
+              <span class="block text-xs font-medium text-[#94a3b8] mt-0.5">Major storm / plow snowbank drifts</span>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 group-hover:bg-indigo-400 group-hover:text-slate-950 text-indigo-300 font-extrabold text-xl transition-colors shrink-0">
+            $25
+          </span>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== TOAST FEEDBACK BANNER ==================== -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 transform translate-y-2">
+    <div class="bg-[#1e293b] text-[#f8fafc] border border-sky-400/30 text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
+      <span class="text-emerald-400">✓</span>
+      <span id="toastText">Saved!</span>
+    </div>
+  </div>
+
+  <!-- ==================== SELF-CONTAINED APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Primary storage key + older keys for seamless, safe migration
+      const STORAGE_KEY = 'snow_tracker_v2';
+      const LEGACY_KEYS = ['snow_tracker_neighbors_v2'];
+      const LEGACY_LOGS_KEY = 'snow_tracker_logs_v1';
+      const LEGACY_NAME_KEY = 'snow_tracker_neighbor_v1';
+
+      // Application state
+      let neighbors = [];
+      let selectedNeighborId = null;
+      let activeFilter = 'all'; // 'all' | 'unpaid' | 'paid'
+      let pendingDeleteNeighborId = null;
+      let pendingDeleteJobId = null;
+      let toastTimer = null;
+
+      // Visual styles per snow tier
+      const TIER_BADGES = {
+        'Extremely Light': { pill: 'bg-sky-500/15 text-sky-300 border-sky-400/30', emoji: '✨' },
+        'Medium':          { pill: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30', emoji: '🌨️' },
+        'Heavy':           { pill: 'bg-blue-500/15 text-blue-300 border-blue-400/30', emoji: '❄️' },
+        'Extremely Heavy': { pill: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30', emoji: '🏔️' }
+      };
+
+      const AVATAR_COLORS = [
+        'bg-sky-500/20 text-sky-300 border border-sky-400/30',
+        'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30',
+        'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30',
+        'bg-amber-500/20 text-amber-300 border border-amber-400/30',
+        'bg-indigo-500/20 text-indigo-300 border border-indigo-400/30',
+        'bg-rose-500/20 text-rose-300 border border-rose-400/30'
+      ];
+
+      // ==================== UTILITY HELPERS ====================
+      function makeId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function getTodayLocalISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatFriendlyDate(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return 'Unknown date';
+        const parts = isoStr.split('-');
+        if (parts.length !== 3) return isoStr;
+        const year = Number(parts[0]);
+        const month = Number(parts[1]) - 1;
+        const day = Number(parts[2]);
+        const dt = new Date(year, month, day);
+        if (Number.isNaN(dt.getTime())) return isoStr;
+        return dt.toLocaleDateString(undefined, {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      function escapeHTML(value) {
+        const str = String(value == null ? '' : value);
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getInitials(name) {
+        const cleaned = String(name || '').trim();
+        if (!cleaned) return '?';
+        const words = cleaned.split(/\s+/);
+        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+        return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+      }
+
+      function showToast(message) {
+        const banner = document.getElementById('toastBanner');
+        const textEl = document.getElementById('toastText');
+        if (!banner || !textEl) return;
+        textEl.textContent = message;
+        banner.classList.remove('opacity-0', 'translate-y-2');
+        banner.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.remove('opacity-100', 'translate-y-0');
+          banner.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      // ==================== DEFENSIVE STORAGE & SCHEMA MIGRATION ====================
+      function normalizeJob(rawJob) {
+        if (!rawJob || typeof rawJob !== 'object') return null;
+        const priceNum = Number(rawJob.price);
+        return {
+          id: typeof rawJob.id === 'string' && rawJob.id ? rawJob.id : makeId('job'),
+          date: typeof rawJob.date === 'string' && rawJob.date ? rawJob.date : getTodayLocalISO(),
+          category: typeof rawJob.category === 'string' && rawJob.category ? rawJob.category : 'Medium',
+          price: Number.isFinite(priceNum) && priceNum >= 0 ? priceNum : 15,
+          note: typeof rawJob.note === 'string' ? rawJob.note.trim() : '',
+          paid: Boolean(rawJob.paid),
+          createdAt: Number(rawJob.createdAt) || Date.now()
+        };
+      }
+
+      function normalizeNeighbor(rawNeighbor) {
+        if (!rawNeighbor || typeof rawNeighbor !== 'object') return null;
+        const name = typeof rawNeighbor.name === 'string' ? rawNeighbor.name.trim() : '';
+        if (!name) return null;
+
+        // Support either `jobs` or `logs` array from any previous version
+        const rawList = Array.isArray(rawNeighbor.jobs)
+          ? rawNeighbor.jobs
+          : (Array.isArray(rawNeighbor.logs) ? rawNeighbor.logs : []);
+
+        const jobs = rawList.map(normalizeJob).filter(Boolean);
+
+        // Sort newest first by date, then createdAt
+        jobs.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        return {
+          id: typeof rawNeighbor.id === 'string' && rawNeighbor.id ? rawNeighbor.id : makeId('nbr'),
+          name: name,
+          address: typeof rawNeighbor.address === 'string' ? rawNeighbor.address.trim() : '',
+          createdAt: Number(rawNeighbor.createdAt) || Date.now(),
+          jobs: jobs
+        };
+      }
+
+      function safeReadStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(neighbors));
+        } catch (err) {
+          // Silently ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function loadState() {
+        // 1. Try primary key
+        const rawPrimary = safeReadStorage(STORAGE_KEY);
+        if (rawPrimary) {
+          try {
+            const parsed = JSON.parse(rawPrimary);
+            const list = Array.isArray(parsed)
+              ? parsed
+              : (parsed && Array.isArray(parsed.neighbors) ? parsed.neighbors : null);
+            if (list) {
+              neighbors = list.map(normalizeNeighbor).filter(Boolean);
+              return;
+            }
+          } catch (err) {
+            // Fall through to legacy check
+          }
+        }
+
+        // 2. Try v2 legacy array key if present
+        for (let i = 0; i < LEGACY_KEYS.length; i++) {
+          const rawLegacy = safeReadStorage(LEGACY_KEYS[i]);
+          if (rawLegacy) {
+            try {
+              const parsedLegacy = JSON.parse(rawLegacy);
+              if (Array.isArray(parsedLegacy)) {
+                neighbors = parsedLegacy.map(normalizeNeighbor).filter(Boolean);
+                saveState();
+                return;
+              }
+            } catch (err) {
+              // Continue
+            }
+          }
+        }
+
+        // 3. Try earliest single-neighbor logs format
+        const rawOldLogs = safeReadStorage(LEGACY_LOGS_KEY);
+        if (rawOldLogs) {
+          try {
+            const parsedLogs = JSON.parse(rawOldLogs);
+            if (Array.isArray(parsedLogs) && parsedLogs.length > 0) {
+              const oldName = safeReadStorage(LEGACY_NAME_KEY) || 'My Neighbor';
+              const migrated = normalizeNeighbor({
+                id: makeId('nbr'),
+                name: oldName,
+                address: '',
+                jobs: parsedLogs
+              });
+              if (migrated) {
+                neighbors = [migrated];
+                saveState();
+                return;
+              }
+            }
+          } catch (err) {
+            // Ignore malformed old storage
+          }
+        }
+
+        neighbors = [];
+      }
+
+      function getSelectedNeighbor() {
+        if (!selectedNeighborId) return null;
+        for (let i = 0; i < neighbors.length; i++) {
+          if (neighbors[i].id === selectedNeighborId) return neighbors[i];
+        }
+        return null;
+      }
+
+      // ==================== SAFE CLIPBOARD HELPER ====================
+      async function copyTextSafely(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (err) {
+            // Fallback to textarea execCommand below
+          }
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // ==================== NAVIGATION BETWEEN 3 SCREENS ====================
+      const neighborsScreen = document.getElementById('neighborsScreen');
+      const neighborDashboardScreen = document.getElementById('neighborDashboardScreen');
+      const selectionScreen = document.getElementById('selectionScreen');
+      const headerSubtitle = document.getElementById('headerSubtitle');
+
+      function showNeighborsScreen() {
+        selectedNeighborId = null;
+        pendingDeleteNeighborId = null;
+        pendingDeleteJobId = null;
+
+        neighborsScreen.classList.remove('hidden');
+        neighborDashboardScreen.classList.add('hidden');
+        selectionScreen.classList.add('hidden');
+
+        headerSubtitle.textContent = 'Pick a neighbor to begin';
+        renderNeighborsScreen();
+      }
+
+      function openNeighborDashboard(neighborId) {
+        selectedNeighborId = neighborId;
+        const neighbor = getSelectedNeighbor();
+        if (!neighbor) {
+          showNeighborsScreen();
+          return;
+        }
+        pendingDeleteJobId = null;
+        document.getElementById('editNeighborForm').classList.add('hidden');
+        document.getElementById('markAllConfirmBar').classList.add('hidden');
+
+        neighborsScreen.classList.add('hidden');
+        neighborDashboardScreen.classList.remove('hidden');
+        selectionScreen.classList.add('hidden');
+
+        headerSubtitle.textContent = 'Tracking: ' + neighbor.name;
+        renderNeighborDashboard();
+      }
+
+      function showSelectionScreen() {
+        const neighbor = getSelectedNeighbor();
+        if (!neighbor) {
+          showNeighborsScreen();
+          return;
+        }
+
+        const dateInput = document.getElementById('jobDateInput');
+        const noteInput = document.getElementById('jobNoteInput');
+        if (!dateInput.value) {
+          dateInput.value = getTodayLocalISO();
+        }
+        noteInput.value = '';
+
+        document.getElementById('selectionNeighborLabel').textContent = 'Log Shovel for ' + neighbor.name;
+        headerSubtitle.textContent = 'Log snow for ' + neighbor.name;
+
+        neighborsScreen.classList.add('hidden');
+        neighborDashboardScreen.classList.add('hidden');
+        selectionScreen.classList.remove('hidden');
+      }
+
+      // ==================== RENDERING ====================
+      function renderGlobalHeaderBadges() {
+        let globalOwed = 0;
+        let globalEarned = 0;
+
+        for (let i = 0; i < neighbors.length; i++) {
+          const jobs = Array.isArray(neighbors[i].jobs) ? neighbors[i].jobs : [];
+          for (let j = 0; j < jobs.length; j++) {
+            const price = Number(jobs[j].price) || 0;
+            if (jobs[j].paid) {
+              globalEarned += price;
+            } else {
+              globalOwed += price;
+            }
+          }
+        }
+
+        document.getElementById('globalOwedAmount').textContent = '$' + globalOwed;
+        document.getElementById('globalEarnedAmount').textContent = '$' + globalEarned;
+      }
+
+      function renderNeighborsScreen() {
+        renderGlobalHeaderBadges();
+
+        const count = neighbors.length;
+        document.getElementById('neighborCountLabel').textContent = count + (count === 1 ? ' person' : ' people');
+
+        const emptyEl = document.getElementById('neighborsEmptyState');
+        const listEl = document.getElementById('neighborsList');
+
+        if (count === 0) {
+          emptyEl.classList.remove('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+
+        listEl.innerHTML = neighbors.map(function (n, idx) {
+          const jobs = Array.isArray(n.jobs) ? n.jobs : [];
+          let owed = 0;
+          let earned = 0;
+          for (let i = 0; i < jobs.length; i++) {
+            const p = Number(jobs[i].price) || 0;
+            if (jobs[i].paid) earned += p;
+            else owed += p;
+          }
+
+          const avatarStyle = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+          const isConfirmingDelete = pendingDeleteNeighborId === n.id;
+
+          const owedBadge = owed > 0
+            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-extrabold">$' + owed + ' owed</span>'
+            : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-slate-800 text-[#94a3b8] border icy-border text-xs font-semibold">$0 owed</span>';
+
+          const earnedBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">$' + earned + ' earned</span>';
+
+          const deleteControls = isConfirmingDelete
+            ? '<div class="flex items-center gap-1.5 shrink-0" data-stop-card="true">' +
+                '<button type="button" data-action="confirm-delete-neighbor" data-id="' + escapeHTML(n.id) + '" class="px-2.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-extrabold transition">Delete?</button>' +
+                '<button type="button" data-action="cancel-delete-neighbor" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">Cancel</button>' +
+              '</div>'
+            : '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" data-action="ask-delete-neighbor" data-id="' + escapeHTML(n.id) + '" title="Remove neighbor" aria-label="Remove ' + escapeHTML(n.name) + '" class="p-2.5 rounded-xl text-[#94a3b8] hover:text-rose-400 hover:bg-rose-500/15 active:scale-95 transition">' +
+                  '<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+                '</button>' +
+                '<div class="w-8 h-8 rounded-full bg-[#0b1120] border icy-border text-[#94a3b8] group-hover:bg-[#38bdf8] group-hover:text-slate-950 flex items-center justify-center font-bold text-sm transition-colors">→</div>' +
+              '</div>';
+
+          return (
+            '<div data-action="open-neighbor" data-id="' + escapeHTML(n.id) + '" role="button" tabindex="0" class="w-full text-left bg-[#1e293b] hover:bg-slate-800/95 rounded-3xl p-4 border icy-border hover:border-sky-400/50 active:scale-[0.99] shadow-md transition-all cursor-pointer flex items-center justify-between gap-3 group">' +
+              '<div class="flex items-center gap-3.5 min-w-0 flex-1">' +
+                '<div class="w-12 h-12 rounded-2xl ' + avatarStyle + ' font-extrabold text-base flex items-center justify-center shrink-0">' +
+                  escapeHTML(getInitials(n.name)) +
+                '</div>' +
+                '<div class="min-w-0 flex-1">' +
+                  '<h3 class="text-base font-extrabold text-[#f8fafc] truncate">' + escapeHTML(n.name) + '</h3>' +
+                  (n.address
+                    ? '<p class="text-xs font-medium text-[#94a3b8] truncate mt-0.5">' + escapeHTML(n.address) + '</p>'
+                    : '<p class="text-xs font-medium text-slate-500 mt-0.5">Tap to log snow or view list</p>') +
+                  '<div class="flex items-center gap-1.5 mt-2 flex-wrap">' +
+                    owedBadge +
+                    earnedBadge +
+                    '<span class="text-xs font-semibold text-[#94a3b8]">• ' + jobs.length + (jobs.length === 1 ? ' time' : ' times') + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              deleteControls +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderNeighborDashboard() {
+        renderGlobalHeaderBadges();
+
+        const neighbor = getSelectedNeighbor();
+        if (!neighbor) return;
+
+        const idx = neighbors.findIndex(function (n) { return n.id === neighbor.id; });
+        const avatarStyle = AVATAR_COLORS[Math.max(0, idx) % AVATAR_COLORS.length];
+
+        const avatarEl = document.getElementById('activeNeighborAvatar');
+        avatarEl.className = 'w-12 h-12 rounded-2xl ' + avatarStyle + ' font-extrabold text-base flex items-center justify-center shrink-0';
+        avatarEl.textContent = getInitials(neighbor.name);
+
+        document.getElementById('activeNeighborName').textContent = neighbor.name;
+        document.getElementById('activeNeighborAddress').textContent = neighbor.address || 'Tap "Edit Info" to add an address or note';
+        document.getElementById('iShoveledSubtext').textContent = 'Log snow amount & price for ' + neighbor.name;
+
+        const jobs = Array.isArray(neighbor.jobs) ? neighbor.jobs : [];
+        let owed = 0;
+        let earned = 0;
+        let unpaidCount = 0;
+        let paidCount = 0;
+
+        for (let i = 0; i < jobs.length; i++) {
+          const price = Number(jobs[i].price) || 0;
+          if (jobs[i].paid) {
+            earned += price;
+            paidCount++;
+          } else {
+            owed += price;
+            unpaidCount++;
+          }
+        }
+
+        // Owed = Unpaid only; Total Earned = STRICTLY Paid only!
+        document.getElementById('neighborOwedDisplay').textContent = '$' + owed;
+        document.getElementById('neighborUnpaidCountDisplay').textContent = unpaidCount + ' unpaid';
+        document.getElementById('neighborEarnedDisplay').textContent = '$' + earned;
+        document.getElementById('neighborPaidCountDisplay').textContent = paidCount + ' paid';
+        document.getElementById('neighborTotalCountDisplay').textContent = String(jobs.length);
+
+        // Action row visibility
+        const actionsRow = document.getElementById('dashboardActionsRow');
+        const markAllBtn = document.getElementById('markAllPaidBtn');
+        if (jobs.length > 0) {
+          actionsRow.classList.remove('hidden');
+          if (unpaidCount > 0) {
+            markAllBtn.classList.remove('hidden');
+          } else {
+            markAllBtn.classList.add('hidden');
+            document.getElementById('markAllConfirmBar').classList.add('hidden');
+          }
+        } else {
+          actionsRow.classList.add('hidden');
+        }
+
+        // Filter pills UI
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(function (btn) {
+          if (btn.dataset.filter === activeFilter) {
+            btn.className = 'filter-btn px-2.5 py-1 rounded-lg bg-[#1e293b] text-[#f8fafc] shadow-sm transition';
+          } else {
+            btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-[#94a3b8] hover:text-slate-200 transition';
+          }
+        });
+
+        const emptyEl = document.getElementById('jobsEmptyState');
+        const listEl = document.getElementById('jobsList');
+
+        if (jobs.length === 0) {
+          emptyEl.classList.remove('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+
+        const filtered = jobs.filter(function (job) {
+          if (activeFilter === 'unpaid') return !job.paid;
+          if (activeFilter === 'paid') return Boolean(job.paid);
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<div class="bg-[#1e293b]/60 rounded-2xl border icy-border p-6 text-center text-xs font-medium text-[#94a3b8]">' +
+              'No ' + escapeHTML(activeFilter) + ' shoveling entries for ' + escapeHTML(neighbor.name) + '.' +
+            '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (job) {
+          const tier = TIER_BADGES[job.category] || TIER_BADGES['Medium'];
+          const isConfirmingJobDelete = pendingDeleteJobId === job.id;
+
+          const statusPill = job.paid
+            ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">✓ Paid</span>'
+            : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold">Unpaid</span>';
+
+          const deleteArea = isConfirmingJobDelete
+            ? '<div class="flex items-center gap-1.5">' +
+                '<button type="button" data-action="confirm-delete-job" data-id="' + escapeHTML(job.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-extrabold transition">Remove</button>' +
+                '<button type="button" data-action="cancel-delete-job" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">Cancel</button>' +
+              '</div>'
+            : '<button type="button" data-action="ask-delete-job" data-id="' + escapeHTML(job.id) + '" title="Delete entry" aria-label="Delete entry" class="p-2 rounded-xl text-[#94a3b8] hover:text-rose-400 hover:bg-rose-500/15 active:scale-95 transition">' +
+                '<svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+              '</button>';
+
+          return (
+            '<div class="bg-[#1e293b] rounded-2xl p-4 border icy-border ' + (job.paid ? 'opacity-80' : '') + ' shadow-sm flex flex-col gap-3">' +
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div class="flex items-start gap-3 min-w-0">' +
+                  '<div class="w-10 h-10 rounded-xl border ' + tier.pill + ' flex items-center justify-center text-base shrink-0 mt-0.5">' +
+                    tier.emoji +
+                  '</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                      '<span class="font-bold text-[#f8fafc] text-sm">' + escapeHTML(job.category) + '</span>' +
+                      '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ' + tier.pill + '">$' + job.price + '</span>' +
+                    '</div>' +
+                    '<p class="text-xs font-medium text-[#94a3b8] mt-0.5">' + escapeHTML(formatFriendlyDate(job.date)) + '</p>' +
+                    (job.note
+                      ? '<p class="text-xs text-slate-300 mt-1.5 bg-[#0b1120] px-2.5 py-1 rounded-lg border icy-border inline-block break-words max-w-full">' + escapeHTML(job.note) + '</p>'
+                      : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="text-right shrink-0">' +
+                  '<span class="text-xl font-extrabold ' + (job.paid ? 'text-emerald-300' : 'text-[#f8fafc]') + '">$' + job.price + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pt-2.5 border-t icy-border flex items-center justify-between gap-2">' +
+                '<button type="button" data-action="toggle-paid" data-id="' + escapeHTML(job.id) + '" class="inline-flex items-center gap-2 text-xs font-semibold py-1.5 px-2.5 rounded-xl hover:bg-slate-700/50 active:scale-95 transition">' +
+                  statusPill +
+                  '<span class="text-[#94a3b8] font-medium">' + (job.paid ? 'Tap to mark unpaid' : 'Tap when paid') + '</span>' +
+                '</button>' +
+                deleteArea +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // ==================== ACTIONS & MUTATIONS ====================
+      function handleAddNeighbor(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('newNeighborNameInput');
+        const addressInput = document.getElementById('newNeighborAddressInput');
+        const name = nameInput.value.trim();
+        const address = addressInput.value.trim();
+
+        if (!name) {
+          nameInput.focus();
+          showToast('Please enter a neighbor name');
+          return;
+        }
+
+        const newNeighbor = {
+          id: makeId('nbr'),
+          name: name,
+          address: address,
+          createdAt: Date.now(),
+          jobs: []
+        };
+
+        neighbors.unshift(newNeighbor);
+        saveState();
+
+        nameInput.value = '';
+        addressInput.value = '';
+        renderNeighborsScreen();
+        showToast('Added ' + name);
+      }
+
+      function addShovelJob(category, price) {
+        const neighbor = getSelectedNeighbor();
+        if (!neighbor) return;
+
+        const dateVal = document.getElementById('jobDateInput').value || getTodayLocalISO();
+        const noteVal = document.getElementById('jobNoteInput').value.trim();
+
+        const job = {
+          id: makeId('job'),
+          date: dateVal,
+          category: category,
+          price: Number(price) || 0,
+          note: noteVal,
+          paid: false, // Starts unpaid; Total Earned stays unchanged until marked Paid!
+          createdAt: Date.now()
+        };
+
+        if (!Array.isArray(neighbor.jobs)) {
+          neighbor.jobs = [];
+        }
+        neighbor.jobs.unshift(job);
+
+        neighbor.jobs.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        saveState();
+        activeFilter = 'all';
+        openNeighborDashboard(neighbor.id);
+        showToast('Logged ' + category + ' ($' + job.price + ')');
+      }
+
+      function toggleJobPaid(jobId) {
+        const neighbor = getSelectedNeighbor();
+        if (!neighbor || !Array.isArray(neighbor.jobs)) return;
+
+        const job = neighbor.jobs.find(function (j) { return j.id === jobId; });
+        if (!job) return;
+
+        job.paid = !job.paid;
+        saveState();
+        renderNeighborDashboard();
+        showToast(job.paid ? 'Marked Paid (+$' + job.price + ' earned!)' : 'Marked Unpaid');
+      }
+
+      async function copyBillSummary() {
+        const neighbor = getSelectedNeighbor();
+        if (!neighbor) return;
+
+        const jobs = Array.isArray(neighbor.jobs) ? neighbor.jobs : [];
+        if (jobs.length === 0) return;
+
+        const unpaidJobs = jobs.filter(function (j) { return !j.paid; });
+        const listToShare = unpaidJobs.length > 0 ? unpaidJobs : jobs;
+        const total = listToShare.reduce(function (sum, j) { return sum + (Number(j.price) || 0); }, 0);
+
+        const lines = [];
+        lines.push('❄️ Snow Shoveling Summary for ' + neighbor.name);
+        if (neighbor.address) {
+          lines.push('📍 ' + neighbor.address);
+        }
+        lines.push('----------------------------');
+
+        // Chronological oldest-to-newest for clean reading on bills
+        const ordered = listToShare.slice().reverse();
+        ordered.forEach(function (j) {
+          const noteSuffix = j.note ? ' (' + j.note + ')' : '';
+          const paidSuffix = unpaidJobs.length === 0 && j.paid ? ' [Paid]' : '';
+          lines.push('• ' + formatFriendlyDate(j.date) + ': ' + j.category + ' — $' + j.price + noteSuffix + paidSuffix);
+        });
+
+        lines.push('----------------------------');
+        if (unpaidJobs.length > 0) {
+          lines.push('Total Owed: $' + total);
+        } else {
+          lines.push('All Paid Up! Total Earned: $' + total);
+        }
+
+        const copied = await copyTextSafely(lines.join('\n'));
+        showToast(copied ? 'Copied bill summary to clipboard!' : 'Could not copy automatically');
+      }
+
+      // ==================== EVENT DELEGATION & LISTENERS ====================
+      function bindEvents() {
+        // Add Neighbor Form
+        document.getElementById('addNeighborForm').addEventListener('submit', handleAddNeighbor);
+
+        // Sample Neighbors Button
+        document.getElementById('loadSamplesBtn').addEventListener('click', function () {
+          const today = getTodayLocalISO();
+          neighbors = [
+            {
+              id: makeId('nbr'),
+              name: 'Mr. Henderson',
+              address: '142 Oak Street',
+              createdAt: Date.now(),
+              jobs: [
+                { id: makeId('job'), date: today, category: 'Medium', price: 15, note: 'Driveway + front walk', paid: false, createdAt: Date.now() }
+              ]
+            },
+            {
+              id: makeId('nbr'),
+              name: 'Mrs. Alvarez',
+              address: '148 Oak Street',
+              createdAt: Date.now() - 1000,
+              jobs: []
+            }
+          ];
+          saveState();
+          renderNeighborsScreen();
+          showToast('Added 2 example neighbors');
+        });
+
+        // Delegated clicks on Neighbors List (open card vs inline delete confirmation)
+        document.getElementById('neighborsList').addEventListener('click', function (e) {
+          const askBtn = e.target.closest('[data-action="ask-delete-neighbor"]');
+          if (askBtn) {
+            e.stopPropagation();
+            pendingDeleteNeighborId = askBtn.getAttribute('data-id');
+            renderNeighborsScreen();
+            return;
+          }
+
+          const cancelBtn = e.target.closest('[data-action="cancel-delete-neighbor"]');
+          if (cancelBtn) {
+            e.stopPropagation();
+            pendingDeleteNeighborId = null;
+            renderNeighborsScreen();
+            return;
+          }
+
+          const confirmBtn = e.target.closest('[data-action="confirm-delete-neighbor"]');
+          if (confirmBtn) {
+            e.stopPropagation();
+            const targetId = confirmBtn.getAttribute('data-id');
+            const removed = neighbors.find(function (n) { return n.id === targetId; });
+            neighbors = neighbors.filter(function (n) { return n.id !== targetId; });
+            pendingDeleteNeighborId = null;
+            saveState();
+            renderNeighborsScreen();
+            if (removed) showToast('Removed ' + removed.name);
+            return;
+          }
+
+          const card = e.target.closest('[data-action="open-neighbor"]');
+          if (card) {
+            openNeighborDashboard(card.getAttribute('data-id'));
+          }
+        });
+
+        // Keyboard accessibility for neighbor cards
+        document.getElementById('neighborsList').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const card = e.target.closest('[data-action="open-neighbor"]');
+            if (card && e.target === card) {
+              e.preventDefault();
+              openNeighborDashboard(card.getAttribute('data-id'));
+            }
+          }
+        });
+
+        // Back button to Neighbors
+        document.getElementById('backToNeighborsBtn').addEventListener('click', showNeighborsScreen);
+
+        // Edit Neighbor Info inline toggle
+        document.getElementById('toggleEditNeighborBtn').addEventListener('click', function () {
+          const neighbor = getSelectedNeighbor();
+          if (!neighbor) return;
+          const form = document.getElementById('editNeighborForm');
+          const isHidden = form.classList.contains('hidden');
+          if (isHidden) {
+            document.getElementById('editNeighborNameInput').value = neighbor.name;
+            document.getElementById('editNeighborAddressInput').value = neighbor.address || '';
+            form.classList.remove('hidden');
+            document.getElementById('editNeighborNameInput').focus();
+          } else {
+            form.classList.add('hidden');
+          }
+        });
+
+        document.getElementById('cancelEditNeighborBtn').addEventListener('click', function () {
+          document.getElementById('editNeighborForm').classList.add('hidden');
+        });
+
+        document.getElementById('editNeighborForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const neighbor = getSelectedNeighbor();
+          if (!neighbor) return;
+          const newName = document.getElementById('editNeighborNameInput').value.trim();
+          const newAddr = document.getElementById('editNeighborAddressInput').value.trim();
+          if (!newName) {
+            showToast('Neighbor name cannot be empty');
+            return;
+          }
+          neighbor.name = newName;
+          neighbor.address = newAddr;
+          saveState();
+          document.getElementById('editNeighborForm').classList.add('hidden');
+          headerSubtitle.textContent = 'Tracking: ' + neighbor.name;
+          renderNeighborDashboard();
+          showToast('Neighbor info updated');
+        });
+
+        // Primary "I Shoveled" button -> Snow Selection Page
+        document.getElementById('iShoveledBtn').addEventListener('click', showSelectionScreen);
+
+        // Cancel button on Snow Selection Page
+        document.getElementById('cancelSelectionBtn').addEventListener('click', function () {
+          if (selectedNeighborId) {
+            openNeighborDashboard(selectedNeighborId);
+          } else {
+            showNeighborsScreen();
+          }
+        });
+
+        // Snow Tier Cards ($10, $15, $20, $25)
+        document.querySelectorAll('.snow-tier-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            addShovelJob(btn.getAttribute('data-category'), Number(btn.getAttribute('data-price')));
+          });
+        });
+
+        // Copy Bill Summary
+        document.getElementById('copySummaryBtn').addEventListener('click', copyBillSummary);
+
+        // Mark All Paid inline confirmation workflow
+        document.getElementById('markAllPaidBtn').addEventListener('click', function () {
+          const neighbor = getSelectedNeighbor();
+          if (!neighbor || !Array.isArray(neighbor.jobs)) return;
+          const unpaidCount = neighbor.jobs.filter(function (j) { return !j.paid; }).length;
+          if (unpaidCount === 0) return;
+          document.getElementById('markAllConfirmText').textContent =
+            'Mark all ' + unpaidCount + ' unpaid ' + (unpaidCount === 1 ? 'job' : 'jobs') + ' as paid?';
+          document.getElementById('markAllConfirmBar').classList.remove('hidden');
+        });
+
+        document.getElementById('cancelMarkAllBtn').addEventListener('click', function () {
+          document.getElementById('markAllConfirmBar').classList.add('hidden');
+        });
+
+        document.getElementById('confirmMarkAllBtn').addEventListener('click', function () {
+          const neighbor = getSelectedNeighbor();
+          if (!neighbor || !Array.isArray(neighbor.jobs)) return;
+          let newlyPaidTotal = 0;
+          neighbor.jobs.forEach(function (j) {
+            if (!j.paid) {
+              newlyPaidTotal += Number(j.price) || 0;
+              j.paid = true;
+            }
+          });
+          saveState();
+          document.getElementById('markAllConfirmBar').classList.add('hidden');
+          renderNeighborDashboard();
+          showToast('All paid! +$' + newlyPaidTotal + ' added to Total Earned');
+        });
+
+        // History Filter Buttons
+        document.querySelectorAll('.filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeFilter = btn.getAttribute('data-filter') || 'all';
+            renderNeighborDashboard();
+          });
+        });
+
+        // Delegated clicks on Jobs History List (Toggle Paid/Unpaid + Delete Job)
+        document.getElementById('jobsList').addEventListener('click', function (e) {
+          const toggleBtn = e.target.closest('[data-action="toggle-paid"]');
+          if (toggleBtn) {
+            toggleJobPaid(toggleBtn.getAttribute('data-id'));
+            return;
+          }
+
+          const askDelBtn = e.target.closest('[data-action="ask-delete-job"]');
+          if (askDelBtn) {
+            pendingDeleteJobId = askDelBtn.getAttribute('data-id');
+            renderNeighborDashboard();
+            return;
+          }
+
+          const cancelDelBtn = e.target.closest('[data-action="cancel-delete-job"]');
+          if (cancelDelBtn) {
+            pendingDeleteJobId = null;
+            renderNeighborDashboard();
+            return;
+          }
+
+          const confirmDelBtn = e.target.closest('[data-action="confirm-delete-job"]');
+          if (confirmDelBtn) {
+            const neighbor = getSelectedNeighbor();
+            if (!neighbor || !Array.isArray(neighbor.jobs)) return;
+            const jobId = confirmDelBtn.getAttribute('data-id');
+            neighbor.jobs = neighbor.jobs.filter(function (j) { return j.id !== jobId; });
+            pendingDeleteJobId = null;
+            saveState();
+            renderNeighborDashboard();
+            showToast('Entry removed');
+          }
+        });
+      }
+
+      // ==================== INITIALIZE ON DOM READY ====================
+      function init() {
+        loadState();
+        const dateInput = document.getElementById('jobDateInput');
+        if (dateInput) {
+          dateInput.value = getTodayLocalISO();
+        }
+        bindEvents();
+        showNeighborsScreen();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
